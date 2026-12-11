@@ -36,6 +36,14 @@ const alternateLinks=LANGUAGES.map(code=>
 const canonical=(code)=>ORIGIN+'/'+code+'/';
 
 function withSeo(document,code,dictionary){
+ // Give each excursion a descriptive link in the visitor's language.
+ document=document.replace(/<article\b[^>]*data-experience-card[^>]*>[\s\S]*?<\/article>/g,card=>{
+  const title=card.match(/<h3[^>]*data-i18n="([^"]+)">([^<]+)<\/h3>/);
+  if(!title) return card;
+  const label=escapeHtml(dictionary[title[1]] || title[2]);
+  return card.replace(/(data-exp-link="([a-z-]+)" href=")[^"]+"/,(_,prefix,slug)=>prefix+'/'+code+'/'+slug+'/"')
+   .replace(/<span data-i18n="experienceDetailsLink">[^<]*<\/span>/,()=>'<span data-i18n="'+title[1]+'">'+label+'</span>');
+ });
  const title=escapeHtml(dictionary.pageTitle);
  const description=escapeHtml(dictionary.metaDescription);
  const pageUrl=canonical(code);
