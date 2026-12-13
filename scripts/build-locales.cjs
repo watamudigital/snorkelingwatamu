@@ -36,26 +36,14 @@ const alternateLinks=LANGUAGES.map(code=>
 const canonical=(code)=>ORIGIN+'/'+code+'/';
 
 function withSeo(document,code,dictionary){
- const links=[];
  // Give each excursion a descriptive link in the visitor's language.
  document=document.replace(/<article\b[^>]*data-experience-card[^>]*>[\s\S]*?<\/article>/g,card=>{
   const title=card.match(/<h3[^>]*data-i18n="([^"]+)">([^<]+)<\/h3>/);
   if(!title) return card;
   const label=escapeHtml(dictionary[title[1]] || title[2]);
-  const link=card.match(/data-exp-link="([a-z-]+)"/);
-  if(link) links.push(`<a data-exp-link="${link[1]}" href="/${code}/${link[1]}/"><span data-i18n="${title[1]}">${label}</span><b aria-hidden="true">›</b></a>`);
   return card.replace(/(data-exp-link="([a-z-]+)" href=")[^"]+"/,(_,prefix,slug)=>prefix+'/'+code+'/'+slug+'/"')
    .replace(/<span data-i18n="experienceDetailsLink">[^<]*<\/span>/,()=>'<span data-i18n="'+title[1]+'">'+label+'</span>');
  });
- const list='<nav class="tour-links" aria-labelledby="tour-heading"><h3 id="tour-heading" data-i18n="navExperiences">'+escapeHtml(dictionary.navExperiences)+'</h3>'+links.join('')+'</nav>';
- document=document.replace(/<p class="small-note" data-i18n="exNote">[^<]*<\/p>/,note=>note+list)
- .replace('</head>',`<style>
-.tour-links{margin:32px auto 0;max-width:840px;background:white;color:#062633;border-radius:18px;padding:20px clamp(16px,4vw,36px)}
-.tour-links h3{margin:0 0 12px;font-size:1.35rem}
-.tour-links a{display:flex;align-items:center;justify-content:space-between;gap:14px;min-height:56px;border-top:1px solid #d6e4e6;color:#062633;text-decoration:none;font-weight:500}
-.tour-links b{font:26px system-ui;color:#007675}
-.tour-links a:is(:hover,:focus-visible){color:#007675;text-decoration:underline}
-</style></head>`);
  const title=escapeHtml(dictionary.pageTitle);
  const description=escapeHtml(dictionary.metaDescription);
  const pageUrl=canonical(code);
